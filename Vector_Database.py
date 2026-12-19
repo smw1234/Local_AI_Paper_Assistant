@@ -11,6 +11,7 @@ from pypdf import PdfReader
 import re
 from rank_bm25 import BM25Okapi
 from langchain_core.documents import Document
+from retrieval_config import DEFAULT_FUSED_DEPTH, DEFAULT_RECALL_DEPTH, DEFAULT_RRF_CONSTANT
 
 load_dotenv(override=True)
 
@@ -185,16 +186,13 @@ def rerank_documents(query, documents, top_n=11):
     #取前八个元组，只返回文档不返回分数
     return [doc for score, doc in ranked[:top_n]]
 
-#定义检索器
-def retrieve_context(query,k=11,candidate_k=15):
-    """向量检索和 BM25 关键词检索，再用 RRF 合并排名。之后用reranker精排"""
-    #向量检索
-    vector_docs = db.similarity_search_by_vector(
-        embed_query(query),#把查询问题转化为向量
-        k=candidate_k,
-    )
-    #关键词检索
-    keyword_docs = keyword_search(query, k=candidate_k)
+def search_vectors(query, k=15):
+    """按向量相似度检索论文片段。"""
+    return db.similarity_search_by_vector(embed_query(query), k=k)
+
+
+def fuse_documents(vector_docs, keyword_docs, candidate_k=15, *, rrf_constant=60):
+    """用 RRF 融合两个已有的候选榜单。"""
     #准备融合
     fused_scores = {}#记录每个文档的分数
     docs_by_key = {}#记录每个文档块的原文
@@ -207,7 +205,7 @@ def retrieve_context(query,k=11,candidate_k=15):
                 doc.metadata.get("chunk_index"),
             )
             #计算分数对应存入 同一个文本块同时出现在两个榜单里分数会累加
-            fused_scores[key] = fused_scores.get(key, 0) + 1 / (60 + rank)
+            fused_scores[key] = fused_scores.get(key, 0) + 1 / (rrf_constant + rank)
             docs_by_key[key] = doc
     #按融合分数排序 对fused_scores进行排序，排序依据是value 取前k
     ranked_keys = sorted(
@@ -216,13 +214,27 @@ def retrieve_context(query,k=11,candidate_k=15):
         reverse=True,
     )[:candidate_k]
     #按融合分数排序好的文档对象列表
-    candidate_docs = [
+    return [
         docs_by_key[key]
         for key in ranked_keys
     ]
 
+def retrieve_documents(query, k=11, candidate_k=None, *, fused_k=None, rrf_constant=None):
+    """召回、融合并重排序。显式传入 candidate_k 时兼容原来的候选深度。"""
+    if candidate_k is None:
+        candidate_k = DEFAULT_RECALL_DEPTH
+        fused_k = DEFAULT_FUSED_DEPTH if fused_k is None else fused_k
+        rrf_constant = DEFAULT_RRF_CONSTANT if rrf_constant is None else rrf_constant
+    else:
+        fused_k = candidate_k if fused_k is None else fused_k
+        rrf_constant = 60 if rrf_constant is None else rrf_constant
+
+    vector_docs = search_vectors(query, k=candidate_k)
+    keyword_docs = keyword_search(query, k=candidate_k)
+    candidate_docs = fuse_documents(vector_docs, keyword_docs, fused_k, rrf_constant=rrf_constant)
+
     if not candidate_docs:
-        return "没有检索到相关论文内容。"
+        return None
 
     #Reranker 精排，只保留最终需要的 k 个片段
     final_docs = rerank_documents(
@@ -230,6 +242,15 @@ def retrieve_context(query,k=11,candidate_k=15):
         documents=candidate_docs,
         top_n=k,
     )
+
+    return final_docs
+
+
+def retrieve_context(query, k=11, candidate_k=None):
+    """把排序后的论文片段拼成问答使用的上下文。"""
+    final_docs = retrieve_documents(query, k=k, candidate_k=candidate_k)
+    if final_docs is None:
+        return "没有检索到相关论文内容。"
 
     return "\n\n".join(
         f"[论文：{doc.metadata.get('source', '未知')}]\n"

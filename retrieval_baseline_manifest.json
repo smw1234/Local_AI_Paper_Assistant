@@ -1,0 +1,46 @@
+{
+  "provenance": "Code, local index and environment fingerprints recorded when packaging the completed run.",
+  "python": "3.12.6",
+  "packages": {
+    "torch": "2.14.1",
+    "FlagEmbedding": "1.4.2",
+    "transformers": "5.19.0",
+    "chromadb": "1.5.9",
+    "langchain-chroma": "1.1.0",
+    "rank-bm25": "0.2.2",
+    "openai": "3.33.0",
+    "langchain-core": "1.6.10"
+  },
+  "files_sha256": {
+    "retrieval_eval_v2.jsonl": "a57d92c046cfc1817076c90637d66d090cffb351498c073bc5d2943e812fc920",
+    "evaluate_retrieval.py": "5af51b2f189679537f29d57dab6a5697df324f414e51f717b977ee7393a46bd8",
+    "Vector_Database.py": "7100a80ee0665fc5a3a34ab38ecff293692258ede27b930655f0805d2fc0c909",
+    "retrieval_baseline_resume.py": "52361436d02f1958bac5178277029f3968013b1f152d904a1d1d273ff38c2055",
+    "retrieval_baseline.json": "8e85754a5d06afacc9e96e426fc54019a744efccf9465064991b696389cefd5d",
+    "retrieval_baseline_checkpoint.json": "cc7d8e6d5c96d523c706751a84406e25ba5d5f4fa48c581e1652054daaa116d4"
+  },
+  "chroma_collection": "papers",
+  "local_index_files_sha256": {
+    "chroma_db/chroma.sqlite3": "a4f3212a5866906f9bd4f87f35a8609a0f1fb22ea6dc94072e6c1d0f77914dda",
+    "chroma_db/ddbd24ac-767f-4dd4-bd6b-49fc398cb56c/data_level0.bin": "138ae42da713603a127dd1a542c8be4ff676c25b43647cec22b1da97c05273e0",
+    "chroma_db/ddbd24ac-767f-4dd4-bd6b-49fc398cb56c/header.bin": "57afb76f682c18a397e94594426b21e4d882deefda068470369bebd6c3c50a0f",
+    "chroma_db/ddbd24ac-767f-4dd4-bd6b-49fc398cb56c/index_metadata.pickle": "9e309e515540b008354861149cc154380fb9875f775647779d1c493a4d5d0d9e",
+    "chroma_db/ddbd24ac-767f-4dd4-bd6b-49fc398cb56c/length.bin": "aa9055cf9059df6d070a6153be1ef8b2fccbe361ec135ffe2f1a2c7a9966ca19",
+    "chroma_db/ddbd24ac-767f-4dd4-bd6b-49fc398cb56c/link_lists.bin": "d3e36dec369c876701283a2dffcd0579f4ad681904daa4f40c700940700b821b",
+    "chroma_db/f66f251e-55b4-43fd-a914-f9dcc09738ff/data_level0.bin": "7529e3329cdb8e3f36bc6e984f6572e5bef69ca2faef97ad721a2c578ef29d0f",
+    "chroma_db/f66f251e-55b4-43fd-a914-f9dcc09738ff/header.bin": "bf12d4486518c7addf488cb4854526902c78e91951990e1e2f4e055cec814e5d",
+    "chroma_db/f66f251e-55b4-43fd-a914-f9dcc09738ff/length.bin": "7a12e561363385e9dfeeab326368731c030ed4b374e7f5897ac819159d2884c5",
+    "chroma_db/f66f251e-55b4-43fd-a914-f9dcc09738ff/link_lists.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "settings": {
+    "query": "Original Chinese question",
+    "candidate_k": 15,
+    "k": 5,
+    "rrf_rank_constant": 60,
+    "embedding_model": "text-embedding-v3",
+    "embedding_dimensions": 1024,
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "reranker_use_fp16": false,
+    "torch_cpu_threads": 4
+  }
+}
